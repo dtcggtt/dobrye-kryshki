@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Добрые крышки — табло</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: bright, cheerful event board — loud at a distance, tidy up close.
+   IDEA: a collection box seen from above — a field of plastic caps filling up.
+   PICTURE: 10×10 grid of caps; each cap = 1% of the goal, coloured caps drop in as the count grows.
+   COLOUR and TYPE: cobalt blue field, cap yellow accent, cap red support; Unbounded for figures, Manrope for text.
+   LAYOUT: blue hero band (title + giant counter | cap field), then leaderboard + recent feed, then the volunteer form. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f8fc,#0a1230);--card:light-dark(#ffffff,#121c42);--ink:light-dark(#0d1633,#eef2ff);--mute:light-dark(#5a6482,#9aa6cc);
+--line:light-dark(#dde3f0,#25305c);--blue:#1747c9;--blue2:light-dark(#1747c9,#10308c);--yel:#ffc414;--red:#ea4430;--grn:#1fa35b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,.num{font-family:Unbounded,Manrope,sans-serif}
+.hero{background:var(--blue2);color:#fff}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.tag{font-weight:700;opacity:.85}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0 0 6px;text-wrap:balance;font-weight:800}
+.sub{margin:0 0 28px;opacity:.85;max-width:34em}
+.num{font-size:clamp(64px,11vw,148px);line-height:.95;font-weight:800;color:var(--yel);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.of{font-size:clamp(17px,2vw,22px);font-weight:700;margin:8px 0 18px}
+.meter{height:18px;background:rgba(255,255,255,.18);border-radius:99px;overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--yel);border-radius:99px;transition:width 1s ease}
+.facts{display:flex;gap:28px;flex-wrap:wrap;margin-top:18px;font-size:15px}
+.facts b{display:block;font:700 24px Unbounded,sans-serif}
+.field{aspect-ratio:1;width:100%;max-width:520px;justify-self:end;background:rgba(0,0,0,.18);border-radius:28px;padding:4%}
+.field svg{width:100%;height:100%;display:block}
+.cap{transition:opacity .6s,transform .6s;transform-box:fill-box;transform-origin:center}
+.cap.off{opacity:.16}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,36px)}
+.sm{font-size:13px;color:var(--mute);font-weight:600}
+h2{font-size:clamp(22px,2.6vw,30px);line-height:1.1;margin:0 0 18px;font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(18px,2.4vw,28px)}
+.row{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.rk{font:700 18px Unbounded,sans-serif;color:var(--mute);text-align:center}
+.r1 .rk{color:#d99a00}.r2 .rk{color:#8a94a8}.r3 .rk{color:#c0703a}
+.nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar{height:10px;background:var(--line);border-radius:99px;margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;transition:width .8s}
+.ct{font:700 20px Unbounded,sans-serif;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.feed{list-style:none;margin:0;padding:0}
+.feed li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.feed li:first-child{border-top:0}
+.feed .t{color:var(--mute);font-size:13px;white-space:nowrap}
+.feed .p{font-weight:700;color:var(--grn);white-space:nowrap}
+.x{border:0;background:none;color:var(--mute);font-size:20px;cursor:pointer;width:32px;height:32px;border-radius:8px}
+.x:hover{background:var(--line);color:var(--red)}
+.empty{color:var(--mute);padding:18px 0}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px;align-items:end}
+label{display:grid;gap:6px;font-weight:600;font-size:14px}
+input,select{font:16px Manrope,sans-serif;padding:11px 12px;min-height:46px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.seg{display:flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;min-height:46px}
+.seg button{flex:1;border:0;background:var(--bg);color:var(--ink);font:600 15px Manrope,sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--blue);color:#fff}
+.go{min-height:46px;border:0;border-radius:12px;background:var(--blue);color:#fff;font:700 16px Manrope,sans-serif;cursor:pointer;padding:0 18px}
+.go:hover{filter:brightness(1.1)}
+.ghost{min-height:44px;border:1.5px solid rgba(255,255,255,.5);border-radius:12px;background:transparent;color:#fff;font:600 15px Manrope,sans-serif;padding:0 16px;cursor:pointer}
+.hint{color:var(--mute);font-size:14px;margin:10px 0 0}
+.msg{font-weight:700;min-height:1.5em;margin:10px 0 0}
+details{margin-top:22px}summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.status{font-size:14px;opacity:.8}
+body.screen .entry{display:none}
+body.screen .band{padding-block:clamp(20px,3vw,40px)}
+@media(max-width:1100px){.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}.grid3>div:last-child{grid-column:1/-1}}
+@media(max-width:860px){.hero .wrap,.grid3{grid-template-columns:minmax(0,1fr)}.field{justify-self:center;max-width:420px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<section class="band hero">
+  <div class="wrap">
+    <div>
+      <div class="top"><span class="tag">GreenMind AITU · эко-акция</span><button class="ghost" id="screenBtn" type="button">Режим табло</button></div>
+      <h1>Добрые крышки</h1>
+      <p class="sub">Собираем пластиковые крышки в AITU. Каждая — в переработку и на доброе дело.</p>
+      <div class="num" id="total" aria-live="polite">0</div>
+      <div class="of" id="of">из 10 000 крышек</div>
+      <div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="meterWrap"><i id="meter"></i></div>
+      <div class="facts">
+        <div><b id="pct">0%</b>цели</div>
+        <div><b id="teams">0</b>групп участвует</div>
+        <div><b id="kg">0 кг</b>пластика</div>
+      </div>
+      <p class="status" id="status">Подключаемся к базе…</p>
+    </div>
+    <div class="field"><svg id="caps" viewBox="0 0 500 500" role="img" aria-label="Поле из 100 крышек: каждая — 1% цели"></svg></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap grid3">
+    <div>
+      <h2 id="lb-people">Лучшие участники</h2>
+      <div class="card" id="boardP"><p class="empty">Пока пусто.</p></div>
+    </div>
+    <div>
+      <h2 id="lb-groups">Лучшие группы</h2>
+      <div class="card" id="boardG"><p class="empty">Пока пусто.</p></div>
+    </div>
+    <div>
+      <h2 id="feed-title">Последние сборы</h2>
+      <div class="card"><ul class="feed" id="feed"><li class="empty">Сборов ещё не было.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="band entry" id="entry">
+  <div class="wrap">
+    <h2>Для волонтёров</h2>
+    <div class="card">
+      <form id="login" autocomplete="on">
+        <label>Почта волонтёра<input id="lEmail" type="email" required autocomplete="username"></label>
+        <label>Пароль<input id="lPass" type="password" required autocomplete="current-password"></label>
+        <button class="go" type="submit">Войти</button>
+      </form>
+      <p class="hint" id="loginHint">Вносить сборы могут только волонтёры GreenMind. Пароль — у тимлидов.</p>
+      <div id="volArea" hidden>
+      <div class="top"><b id="who"></b><button class="go" id="logout" type="button" style="background:var(--mute)">Выйти</button></div>
+      <form id="f" autocomplete="off">
+        <label>Фамилия Имя<input id="person" list="personList" required maxlength="50" placeholder="Например, Иванова Алия"></label>
+        <datalist id="personList"></datalist>
+        <label>Группа<input id="team" list="teamList" required maxlength="30" placeholder="Например, ST-2603"></label>
+        <datalist id="teamList"></datalist>
+        <label>Считаем
+          <div class="seg" role="group" aria-label="Способ подсчёта">
+            <button type="button" id="mPcs" aria-pressed="true">штуки</button>
+            <button type="button" id="mGr" aria-pressed="false">граммы</button>
+          </div>
+        </label>
+        <label><span id="valLabel">Сколько крышек</span><input id="val" type="number" inputmode="numeric" min="1" max="200000" required></label>
+        <label>Заметка (необязательно)<input id="note" maxlength="60" placeholder="Эко-час, коробка у входа…"></label>
+        <button class="go" type="submit">Добавить</button>
+      </form>
+      <p class="msg" id="msg" aria-live="polite"></p>
+      <p class="hint" id="calcHint">Взвесили пакет? Переключитесь на граммы: табло пересчитает по 2 г на крышку.</p>
+      <details id="settings" hidden>
+        <summary>Настройки акции</summary>
+        <form id="sf">
+          <label>Цель, крышек<input id="sGoal" type="number" min="100" max="1000000" required></label>
+          <label>Вес одной крышки, г<input id="sGpc" type="number" min="0.5" max="10" step="0.1" required></label>
+          <button class="go" type="submit">Сохранить</button>
+        </form>
+      </details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, doc, onSnapshot, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { firebaseConfig, ADMIN_EMAILS } from "./firebase-config.js";
+{
+const $ = id => document.getElementById(id);
+const PAL = ['#ea4430','#ffc414','#2f7bff','#1fa35b','#ffffff','#ff7a1a','#8e5bff','#16b8c9'];
+let entries = [], cfg = {goal:10000, gpc:2}, mode = 'pcs', canEdit = false, shown = 0;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => Math.round(n).toLocaleString('ru-RU');
+
+/* cap field */
+const svg = $('caps');
+let capsHtml = '<defs><g id="capG"><ellipse cx="2" cy="4" rx="21" ry="21" fill="rgba(0,0,0,.25)"/><circle r="21" fill="currentColor"/><circle r="21" fill="none" stroke="rgba(0,0,0,.18)" stroke-width="3" stroke-dasharray="2 3"/><circle r="14" fill="rgba(255,255,255,.22)"/><path d="M-11 -9 A14 14 0 0 1 6 -13" stroke="rgba(255,255,255,.7)" stroke-width="3" fill="none" stroke-linecap="round"/></g></defs>';
+for (let i = 0; i < 100; i++) {
+  const x = 25 + (i % 10) * 50, y = 25 + Math.floor(i / 10) * 50;
+  const c = PAL[(i * 7 + Math.floor(i / 10) * 3) % PAL.length];
+  capsHtml += `<use href="#capG" class="cap off" data-i="${i}" x="${x}" y="${y}" style="color:${c}"/>`;
+}
+svg.innerHTML = capsHtml;
+const capEls = [...svg.querySelectorAll('.cap')];
+
+function animateTo(target) {
+  const start = shown, t0 = performance.now(), dur = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1200;
+  const step = now => {
+    const k = dur ? Math.min(1, (now - t0) / dur) : 1, e = 1 - Math.pow(1 - k, 3);
+    shown = start + (target - start) * e;
+    $('total').textContent = fmt(shown);
+    if (k < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+function render() {
+  const total = entries.reduce((s, e) => s + (Number(e.caps) || 0), 0);
+  const goal = Number(cfg.goal) || 10000, gpc = Number(cfg.gpc) || 2;
+  const pct = Math.min(100, total / goal * 100);
+  animateTo(total);
+  $('of').textContent = 'из ' + fmt(goal) + ' крышек';
+  $('meter').style.width = pct + '%';
+  $('meterWrap').setAttribute('aria-valuenow', Math.round(pct));
+  $('pct').textContent = (pct < 10 && pct > 0 ? pct.toFixed(1).replace('.', ',') : Math.floor(pct)) + '%';
+  const kg = total * gpc / 1000;
+  $('kg').textContent = (kg < 10 ? kg.toFixed(1).replace('.', ',') : fmt(kg)) + ' кг';
+  const on = Math.floor(pct);
+  capEls.forEach((c, i) => c.classList.toggle('off', i >= on));
+
+  const norm = s => String(s || '').trim().replace(/\s+/g, ' ');
+  const byG = {}, byP = {};
+  entries.forEach(e => {
+    const n = Number(e.caps) || 0, g = norm(e.group || e.team) || '—', p = norm(e.person);
+    byG[g.toUpperCase()] = byG[g.toUpperCase()] || {label: g.toUpperCase(), n: 0};
+    byG[g.toUpperCase()].n += n;
+    if (p) { const k = p.toLowerCase() + '|' + g.toUpperCase(); byP[k] = byP[k] || {label: p, sub: g.toUpperCase(), n: 0}; byP[k].n += n; }
+  });
+  const rankG = Object.values(byG).sort((a, b) => b.n - a.n), rankP = Object.values(byP).sort((a, b) => b.n - a.n);
+  $('teams').textContent = rankG.length;
+  $('teamList').innerHTML = rankG.map(r => `<option value="${esc(r.label)}">`).join('');
+  $('personList').innerHTML = rankP.map(r => `<option value="${esc(r.label)}">`).join('');
+  const board = (rank, empty) => {
+    if (!rank.length) return `<p class="empty">${empty}</p>`;
+    const max = rank[0].n || 1;
+    return rank.slice(0, 10).map((r, i) => `
+    <div class="row r${i + 1}"><div class="rk">${i + 1}</div>
+      <div><div class="nm">${esc(r.label)}</div>${r.sub ? `<div class="sm">${esc(r.sub)}</div>` : ''}<div class="bar"><i style="width:${(r.n / max * 100).toFixed(1)}%;background:${PAL[[0, 1, 2, 3][i % 4]]}"></i></div></div>
+      <div class="ct">${fmt(r.n)}</div></div>`).join('');
+  };
+  $('boardP').innerHTML = board(rankP, 'Пока пусто — первый, кто сдаст крышки, окажется на вершине.');
+  $('boardG').innerHTML = board(rankG, 'Пока пусто — группы появятся после первых сборов.');
+
+  const recent = [...entries].sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, 8);
+  $('feed').innerHTML = recent.length ? recent.map(e => {
+    const d = new Date(e.at || 0);
+    const when = d.toLocaleDateString('ru-RU', {day:'2-digit', month:'2-digit'}) + ' ' + d.toLocaleTimeString('ru-RU', {hour:'2-digit', minute:'2-digit'});
+    return `<li><div><div class="nm">${esc(norm(e.person) || norm(e.group || e.team) || '—')}</div><div class="t">${esc(norm(e.group || e.team).toUpperCase())}${e.note ? ' · ' + esc(e.note) : ''} · ${esc(when)}</div></div>
+      <span class="p">+${fmt(e.caps)}</span>${canEdit ? `<button class="x" type="button" data-del="${esc(e.id)}" aria-label="Удалить запись">×</button>` : '<span></span>'}</li>`;
+  }).join('') : '<li class="empty">Сборов ещё не было.</li>';
+  $('calcHint').textContent = 'Взвесили пакет? Переключитесь на граммы: табло пересчитает по ' + String(gpc).replace('.', ',') + ' г на крышку.';
+}
+
+/* form */
+const setMode = m => {
+  mode = m;
+  $('mPcs').setAttribute('aria-pressed', m === 'pcs'); $('mGr').setAttribute('aria-pressed', m === 'gr');
+  $('valLabel').textContent = m === 'pcs' ? 'Сколько крышек' : 'Вес, граммов';
+};
+$('mPcs').addEventListener('click', () => setMode('pcs'));
+$('mGr').addEventListener('click', () => setMode('gr'));
+
+$('f').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const person = $('person').value.trim().replace(/\s+/g, ' '), group = $('team').value.trim().replace(/\s+/g, ' ').toUpperCase();
+  const v = Number($('val').value), note = $('note').value.trim();
+  const gpc = Number(cfg.gpc) || 2;
+  if (!person || !group || !(v > 0)) { $('msg').textContent = 'Укажите фамилию и имя, группу и число больше нуля.'; return; }
+  const caps = mode === 'gr' ? Math.round(v / gpc) : Math.round(v);
+  if (caps < 1) { $('msg').textContent = 'Слишком маленький вес — меньше одной крышки.'; return; }
+  const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const rec = {person, group, caps, note, at: Date.now()};
+  if (mode === 'gr') rec.grams = v;
+  try {
+    rec.by = auth.currentUser.uid;
+    await setDoc(doc(db, 'entries', id), rec);
+    $('msg').textContent = 'Добавлено: ' + person + ' (' + group + ') +' + fmt(caps) + (mode === 'gr' ? ' (' + fmt(v) + ' г)' : '');
+    $('val').value = ''; $('note').value = ''; $('person').value = ''; $('person').focus();
+  } catch (e) { $('msg').textContent = 'Не сохранилось. Проверьте интернет или войдите заново.'; }
+});
+
+$('feed').addEventListener('click', async ev => {
+  const b = ev.target.closest('[data-del]'); if (!b) return;
+  if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = '✓?'; b.setAttribute('aria-label', 'Нажмите ещё раз, чтобы удалить'); setTimeout(() => { b.dataset.sure = ''; b.textContent = '×'; }, 3000); return; }
+  try { await deleteDoc(doc(db, 'entries', b.dataset.del)); }
+  catch (e) { $('msg').textContent = 'Удалить не удалось.'; }
+});
+
+$('sf').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const next = {goal: Number($('sGoal').value), gpc: Number($('sGpc').value)};
+  try { await setDoc(doc(db, 'config', 'main'), next); $('msg').textContent = 'Настройки сохранены.'; }
+  catch (e) { $('msg').textContent = 'Сохранить настройки может только администратор.'; }
+});
+
+$('screenBtn').addEventListener('click', async () => {
+  const on = document.body.classList.toggle('screen');
+  $('screenBtn').textContent = on ? 'Показать форму' : 'Режим табло';
+  try { if (on && !document.fullscreenElement) await document.documentElement.requestFullscreen(); else if (!on && document.fullscreenElement) await document.exitFullscreen(); } catch (e) {}
+});
+
+render();
+let app, db, auth;
+try {
+  app = initializeApp(firebaseConfig); db = getFirestore(app); auth = getAuth(app);
+} catch (e) { $('status').textContent = 'Табло не настроено: заполните firebase-config.js.'; }
+if (db) {
+  const timer = setTimeout(() => { $('status').textContent = 'База не отвечает — проверьте интернет.'; }, 10000);
+  onSnapshot(collection(db, 'entries'), s => {
+    clearTimeout(timer);
+    entries = s.docs.map(d => ({id: d.id, ...d.data()}));
+    $('status').textContent = 'Обновляется в реальном времени';
+    render();
+  }, () => { clearTimeout(timer); $('status').textContent = 'Нет доступа к базе — проверьте правила Firestore.'; });
+  onSnapshot(doc(db, 'config', 'main'), s => {
+    const v = s.exists() ? s.data() : null;
+    if (v && v.goal) cfg = {goal: Number(v.goal), gpc: Number(v.gpc) || 2};
+    $('sGoal').value = cfg.goal; $('sGpc').value = cfg.gpc;
+    render();
+  }, () => {});
+  $('sGoal').value = cfg.goal; $('sGpc').value = cfg.gpc;
+  onAuthStateChanged(auth, u => {
+    const email = (u && u.email || '').toLowerCase();
+    canEdit = !!u && ADMIN_EMAILS.map(x => x.toLowerCase()).includes(email);
+    $('login').hidden = !!u; $('loginHint').hidden = !!u; $('volArea').hidden = !u;
+    $('settings').hidden = !canEdit;
+    $('who').textContent = u ? (canEdit ? 'Администратор: ' : 'Волонтёр: ') + email : '';
+    render();
+  });
+  $('login').addEventListener('submit', async ev => {
+    ev.preventDefault();
+    try { await signInWithEmailAndPassword(auth, $('lEmail').value.trim(), $('lPass').value); $('lPass').value = ''; $('msg').textContent = ''; }
+    catch (e) { $('loginHint').textContent = 'Неверная почта или пароль.'; }
+  });
+  $('logout').addEventListener('click', () => signOut(auth));
+}
+}
+</script>
+</body>
+</html>

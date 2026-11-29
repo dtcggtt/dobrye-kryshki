@@ -161,7 +161,7 @@ body.screen .band{padding-block:clamp(20px,3vw,40px)}
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, collection, doc, onSnapshot, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { initializeFirestore, collection, doc, onSnapshot, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { firebaseConfig, ADMIN_EMAILS } from "./firebase-config.js";
 {
@@ -291,10 +291,10 @@ $('screenBtn').addEventListener('click', async () => {
 render();
 let app, db, auth;
 try {
-  app = initializeApp(firebaseConfig); db = getFirestore(app); auth = getAuth(app);
+  app = initializeApp(firebaseConfig); db = initializeFirestore(app, {experimentalForceLongPolling: true}); auth = getAuth(app);
 } catch (e) { $('status').textContent = 'Табло не настроено: заполните firebase-config.js.'; }
 if (db) {
-  const timer = setTimeout(() => { $('status').textContent = 'База не отвечает — проверьте интернет.'; }, 10000);
+  const timer = setTimeout(() => { $('status').textContent = 'Связь с базой медленная — подождите или обновите страницу (Ctrl+F5). Если не помогает — выключите VPN.'; }, 10000);
   onSnapshot(collection(db, 'entries'), s => {
     clearTimeout(timer);
     entries = s.docs.map(d => ({id: d.id, ...d.data()}));

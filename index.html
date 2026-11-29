@@ -319,7 +319,20 @@ if (db) {
   $('login').addEventListener('submit', async ev => {
     ev.preventDefault();
     try { await signInWithEmailAndPassword(auth, $('lEmail').value.trim(), $('lPass').value); $('lPass').value = ''; $('msg').textContent = ''; }
-    catch (e) { $('loginHint').textContent = 'Неверная почта или пароль.'; }
+    catch (e) {
+      const c = (e && e.code) || '';
+      const why = {
+        'auth/invalid-credential': 'Неверная почта или пароль (или такого пользователя нет в Firebase → Authentication → Users).',
+        'auth/wrong-password': 'Неверный пароль.',
+        'auth/user-not-found': 'Такого пользователя нет в Firebase → Authentication → Users.',
+        'auth/invalid-email': 'Почта написана с ошибкой.',
+        'auth/operation-not-allowed': 'В Firebase не включён вход Email/Password (Authentication → Sign-in method).',
+        'auth/unauthorized-domain': 'Сайт не добавлен в Firebase → Authentication → Settings → Authorized domains.',
+        'auth/too-many-requests': 'Слишком много попыток — подождите пару минут.',
+        'auth/network-request-failed': 'Нет интернета.'
+      }[c];
+      $('loginHint').textContent = why || ('Не удалось войти: ' + (c || 'неизвестная ошибка'));
+    }
   });
   $('logout').addEventListener('click', () => signOut(auth));
 }
